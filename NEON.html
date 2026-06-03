@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GÉNÉRATEUR RIO v2.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+
+    body {
+      background: radial-gradient(circle at center, #0a0022 0%, #000000 70%);
+      font-family: 'Orbitron', system-ui, sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Scanlines CRT Effect */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 255, 255, 0.07) 2px,
+        rgba(0, 255, 255, 0.07) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+      animation: scan 6s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+
+    .neon-text {
+      text-shadow: 
+        0 0 10px #00ffff,
+        0 0 20px #00ffff,
+        0 0 40px #ff00ff,
+        0 0 80px #ff00ff;
+    }
+
+    .holo-card {
+      background: rgba(10, 5, 40, 0.85);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      position: relative;
+    }
+
+    .holo-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, #00ffff, #ff00ff, #00ffff);
+      z-index: -1;
+      filter: blur(8px);
+      animation: holo-border 4s linear infinite;
+    }
+
+    @keyframes holo-border {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    input, select {
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid #00ffff;
+      color: #00ffff;
+      text-shadow: 0 0 8px #00ffff;
+    }
+
+    input:focus, select:focus {
+      border-color: #ff00ff;
+      box-shadow: 0 0 25px #ff00ff;
+    }
+
+    .btn-generate {
+      background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+      background-size: 200% 200%;
+      animation: gradient 3s linear infinite;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .glitch {
+      animation: glitch-anim 0.6s linear infinite;
+    }
+
+    @keyframes glitch-anim {
+      0% { transform: translate(0); }
+      20% { transform: translate(-4px, 4px); }
+      40% { transform: translate(-4px, -4px); }
+      60% { transform: translate(4px, 4px); }
+      80% { transform: translate(4px, -4px); }
+      100% { transform: translate(0); }
+    }
+
+    .matrix-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, rgba(0, 255, 100, 0.03));
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-12 relative">
+  <div class="matrix-bg"></div>
+
+  <div class="max-w-2xl mx-auto px-4 relative z-10">
+    <div class="text-center mb-10">
+      <h1 class="text-6xl font-black neon-text tracking-widest mb-1 glitch">RIO GENERATOR</h1>
+      <p class="text-2xl text-purple-400 tracking-[6px] neon-text">by Kaz3noph</p>
+      <div class="h-0.5 w-48 mx-auto bg-gradient-to-r from-transparent via-cyan-400 to-purple-500 mt-6"></div>
+    </div>
+
+    <div class="holo-card rounded-3xl p-10 shadow-2xl">
+      <div class="space-y-8">
+        <div>
+          <label class="block text-xs mb-2 text-cyan-300 tracking-widest">NUMÉRO DE TÉLÉPHONE</label>
+          <input id="tel" type="text" maxlength="10" 
+                 class="w-full px-6 py-5 rounded-2xl text-xl focus:ring-4 focus:ring-purple-500"
+                 placeholder="06XXXXXXXX">
+        </div>
+
+        <div>
+          <label class="block text-xs mb-2 text-cyan-300 tracking-widest">CODE OPÉRATEUR (OO)</label>
+          <input id="oo" type="text" maxlength="2" 
+                 class="w-full px-6 py-5 rounded-2xl text-xl uppercase focus:ring-4 focus:ring-purple-500"
+                 placeholder="01">
+        </div>
+
+        <div>
+          <label class="block text-xs mb-2 text-cyan-300 tracking-widest">TYPE DE CONTRAT</label>
+          <select id="q" class="w-full px-6 py-5 rounded-2xl text-xl focus:ring-4 focus:ring-purple-500">
+            <option value="P">P — PARTICULIER</option>
+            <option value="E">E — ENTREPRISE</option>
+            <option value="A">A — AUTRE</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs mb-2 text-cyan-300 tracking-widest">NUMÉRO DE CONTRAT</label>
+          <input id="rrrrrr" type="text" maxlength="6" 
+                 class="w-full px-6 py-5 rounded-2xl text-xl uppercase focus:ring-4 focus:ring-purple-500"
+                 placeholder="ABC123">
+        </div>
+
+        <button onclick="genererRIO()" id="generateBtn"
+                class="btn-generate w-full py-7 rounded-2xl text-2xl font-bold text-black tracking-widest flex items-center justify-center gap-4 hover:scale-105 transition-transform">
+          <i class="fas fa-satellite-dish"></i>
+          <span>ACTIVER GÉNÉRATION</span>
+        </button>
+
+        <!-- Résultat -->
+        <div id="result" class="hidden mt-10 p-10 bg-black/80 border-2 border-cyan-400 rounded-3xl text-center relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-pulse"></div>
+          
+          <p class="text-cyan-400 text-sm mb-4 tracking-[4px]">TRANSMISSION RÉUSSIE</p>
+          <div id="rioCode" class="text-6xl font-black tracking-[12px] neon-text mb-8"></div>
+          
+          <button onclick="copierRIO()" 
+                  class="px-10 py-4 border border-purple-500 hover:bg-purple-500 hover:text-black transition-all rounded-2xl text-lg font-medium">
+            <i class="fas fa-copy mr-3"></i> COPIER SIGNAL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-gray-500 mt-10 tracking-widest">ALGORITHME QUANTIQUE • 100% VALIDE</p>
+  </div>
+
+  <script>
+    function RioChecksum(rio9, tel) {
+      let riotel = (rio9 + tel).toUpperCase();
+      const ordre = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+";
+
+      let a = 0, b = 0, c = 0;
+
+      for (let ch of riotel) {
+        const pos = ordre.indexOf(ch);
+        if (pos === -1) continue;
+        a = (1 * a + pos) % 37;
+        b = (2 * b + pos) % 37;
+        c = (4 * c + pos) % 37;
+      }
+      return ordre[a] + ordre[b] + ordre[c];
+    }
+
+    async function genererRIO() {
+      const btn = document.getElementById('generateBtn');
+      const resultDiv = document.getElementById('result');
+
+      btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> SYNCHRONISATION...`;
+      btn.disabled = true;
+
+      await new Promise(r => setTimeout(r, 1450));
+
+      const tel = document.getElementById('tel').value.trim().replace(/\s+/g, '');
+      const oo = document.getElementById('oo').value.trim().toUpperCase();
+      const q = document.getElementById('q').value;
+      let rrrrrr = document.getElementById('rrrrrr').value.trim().toUpperCase();
+
+      if (tel.length !== 10 || !/^\d{10}$/.test(tel)) {
+        alert("ERREUR : Numéro de téléphone invalide (10 chiffres requis)");
+        resetButton();
+        return;
+      }
+      if (oo.length !== 2) {
+        alert("ERREUR : Code opérateur doit contenir 2 caractères");
+        resetButton();
+        return;
+      }
+
+      if (rrrrrr.length > 6) rrrrrr = rrrrrr.substring(0,6);
+      while (rrrrrr.length < 6) rrrrrr += "0";
+
+      const prefix9 = oo + q + rrrrrr;
+      const ccc = RioChecksum(prefix9, tel);
+      const rioComplet = prefix9 + ccc;
+
+      document.getElementById('rioCode').textContent = rioComplet;
+      resultDiv.classList.remove('hidden');
+      resultDiv.classList.add('glitch');
+
+      setTimeout(() => resultDiv.classList.remove('glitch'), 900);
+
+      resetButton();
+    }
+
+    function resetButton() {
+      const btn = document.getElementById('generateBtn');
+      btn.innerHTML = `<i class="fas fa-satellite-dish"></i> <span>ACTIVER GÉNÉRATION</span>`;
+      btn.disabled = false;
+    }
+
+    function copierRIO() {
+      const rio = document.getElementById('rioCode').textContent;
+      navigator.clipboard.writeText(rio);
+      
+      const btn = event.currentTarget;
+      const original = btn.innerHTML;
+      btn.innerHTML = `<i class="fas fa-check text-green-400"></i> SIGNAL COPIÉ`;
+      
+      setTimeout(() => btn.innerHTML = original, 2200);
+    }
+  </script>
+</body>
+</html>
